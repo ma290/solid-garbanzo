@@ -1,22 +1,22 @@
 FROM python:3.12-slim
 
-# Install ffmpeg (required by pydub for audio processing)
+# Install ffmpeg
 RUN apt-get update && \
-    apt-get install -y ffmpeg && \
+    apt-get install -y --no-install-recommends ffmpeg && \
     rm -rf /var/lib/apt/lists/*
 
-# Set working directory
 WORKDIR /app
 
-# Install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the application code
-COPY main.py .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-# Expose the port the app runs on
+COPY . .
+
+ENV PYTHONUNBUFFERED=1
+ENV PORT=8080
+
 EXPOSE 8080
 
-# Command to run the application, binding to 0.0.0.0 so it is accessible from outside the container
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]
